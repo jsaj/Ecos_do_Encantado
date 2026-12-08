@@ -6,7 +6,7 @@ signal action_requested(action_id: String)
 @export var main_character_texture: Texture2D
 @export var main_character_name := "Luana"
 
-var menu_opening := false
+var reliquary_opening := false
 
 @onready var background: TextureRect = $Background
 @onready var main_portrait: TextureRect = $Portraits/Main/PortraitImage
@@ -29,12 +29,12 @@ func _ready() -> void:
 	main_name_label.text = main_character_name
 	main_placeholder.visible = main_portrait.texture == null
 	conversation_placeholder.visible = conversation_portrait.texture == null
-	# O menu só abre depois que o ícone termina de girar.
+	# O botao de config abre a xilogravura (independente da conexao da cena).
 	menu_button.clicked.connect(_on_menu_button_pressed)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		_toggle_pause_menu()
+		_open_reliquary()
 		get_viewport().set_input_as_handled()
 
 func set_scene_background(texture: Texture2D) -> void:
@@ -69,15 +69,17 @@ func set_dialogue(speaker: String, text: String) -> void:
 	dialogue_label.text = text
 
 func _on_menu_button_pressed() -> void:
-	if menu_opening:
-		return
-	menu_opening = true
-	# Espera o giro do ícone terminar antes de abrir o menu.
+	# Aguarda o giro do icone terminar antes de trocar de cena.
 	await menu_button.wait_for_spin()
-	menu_opening = false
-	if not is_inside_tree():
+	_open_reliquary()
+
+# Abre a xilogravura tanto pelo botao de config quanto pela tecla ESC.
+func _open_reliquary() -> void:
+	if reliquary_opening:
 		return
-	_toggle_pause_menu()
+	reliquary_opening = true
+	get_tree().paused = false
+	SceneManager.load_scene("res://scenes/reliquary/xilogravure_reliquary.tscn")
 
 func _toggle_pause_menu() -> void:
 	pause_overlay.visible = not pause_overlay.visible
@@ -99,7 +101,7 @@ func _on_items_pressed() -> void:
 	_on_action_pressed("items", "Os itens encontrados durante a jornada aparecerão aqui.")
 
 func _on_inventory_pressed() -> void:
-	SceneManager.load_scene("res://scenes/reliquary/xilogravure_reliquary.tscn")
+	_on_action_pressed("inventory", "O inventário da equipe aparecerá aqui.")
 
 func _on_look_pressed() -> void:
 	_on_action_pressed("look", "Luana observa os arredores com atenção.")

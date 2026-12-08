@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cx5l08b78y01v"
-path="res://.godot/imported/luana.png-bf53cc426b837aefb423aee45ec329fa.ctex"
+uid="uid://cpitd41l61b6y"
+path="res://.godot/imported/nanquim_2.png-121ea2f237506043cb228b415c1ce4de.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/luana.png"
-dest_files=["res://.godot/imported/luana.png-bf53cc426b837aefb423aee45ec329fa.ctex"]
+source_file="res://assets/art/ui/nanquim/nanquim_2.png"
+dest_files=["res://.godot/imported/nanquim_2.png-121ea2f237506043cb228b415c1ce4de.ctex"]
 
 [params]
 

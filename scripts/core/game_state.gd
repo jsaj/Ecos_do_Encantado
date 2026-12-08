@@ -2,8 +2,10 @@ extends Node
 
 const XP_MULTIPLIER := 1.1
 const LEVEL_UP_HP_BONUS := 10
+const MAX_NANQUIM_CHARGES := 4
 
 var player := _new_player()
+var nanquim_charges := MAX_NANQUIM_CHARGES
 var attributes := {"force": 10, "dexterity": 10, "intellect": 10, "vigor": 10, "luck": 10, "spirit": 10}
 var inventory: Array[String] = []
 var linked_prints: Dictionary = {}
@@ -24,6 +26,7 @@ func _new_player() -> Dictionary:
 
 func reset_game() -> void:
 	player = _new_player()
+	nanquim_charges = MAX_NANQUIM_CHARGES
 	attributes = {"force": 10, "dexterity": 10, "intellect": 10, "vigor": 10, "luck": 10, "spirit": 10}
 	inventory.clear()
 	linked_prints.clear()
@@ -38,6 +41,18 @@ func reset_game() -> void:
 	in_combat = false
 	current_enemy = ""
 	turn_count = 0
+
+func get_nanquim_charges() -> int:
+	return clampi(nanquim_charges, 0, MAX_NANQUIM_CHARGES)
+
+func set_nanquim_charges(value: int) -> void:
+	nanquim_charges = clampi(value, 0, MAX_NANQUIM_CHARGES)
+
+func spend_nanquim_charges(amount: int = 1) -> bool:
+	if amount < 0 or get_nanquim_charges() < amount:
+		return false
+	nanquim_charges -= amount
+	return true
 
 func set_flag(key: String, value: bool = true) -> void:
 	flags[key] = value

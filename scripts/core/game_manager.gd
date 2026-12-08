@@ -8,7 +8,7 @@ signal game_ended
 func start_new_game() -> void:
 	GameState.reset_game()
 	game_started.emit()
-	SceneManager.load_scene("res://scenes/world/world_map.tscn")
+	SceneManager.load_scene("res://scenes/battle/battle.tscn")
 
 func pause_game() -> void:
 	get_tree().paused = true

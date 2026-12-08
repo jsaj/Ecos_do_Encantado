@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn3k6w3w5h5fv"
-path="res://.godot/imported/luana_talk.png-37d214c96b978551df1c6344fc2d1935.ctex"
+uid="uid://dlt4dj32jsdns"
+path="res://.godot/imported/chat_moldure.png-6a5847037ed548a7c490827f9cc02e65.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/luana_talk.png"
-dest_files=["res://.godot/imported/luana_talk.png-37d214c96b978551df1c6344fc2d1935.ctex"]
+source_file="res://assets/art/ui/chat_moldure.png"
+dest_files=["res://.godot/imported/chat_moldure.png-6a5847037ed548a7c490827f9cc02e65.ctex"]
 
 [params]
 

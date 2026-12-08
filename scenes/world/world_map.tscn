@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" uid="uid://b8wks4a7t3b8y" path="res://scripts/world/world_map.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://de7q818bve5yo" path="res://assets/art/backgrounds/bg_front_game.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://bn3k6w3w5h5fv" path="res://assets/art/characters/luana_talk.png" id="3"]
-[ext_resource type="Texture2D" uid="uid://r3svlnmtywlw" path="res://assets/art/ui/ui_moldura_char.png" id="4"]
-[ext_resource type="Texture2D" uid="uid://dcana0u3ecuuh" path="res://assets/art/ui/option_moldure.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://bn3k6w3w5h5fv" path="res://assets/art/characters/Persons/luana_talk.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://cb5b01yafcr74" path="res://assets/art/backgrounds/bg_forest001.jpg" id="4_vv8dq"]
+[ext_resource type="Texture2D" uid="uid://dlt4dj32jsdns" path="res://assets/art/ui/chat_moldure.png" id="5_rxoah"]
+[ext_resource type="FontFile" uid="uid://waelvdpqaa00" path="res://assets/fonts/Gloria_Hallelujah/GloriaHallelujah-Regular.ttf" id="6_rxoah"]
 [ext_resource type="Texture2D" uid="uid://doupgkxbq3l3d" path="res://assets/art/ui/icon_config_button.png" id="6_ym6w2"]
 [ext_resource type="Script" uid="uid://cieej47m2h0kc" path="res://scripts/ui/ui_feedback.gd" id="7_fb"]
 
@@ -27,7 +28,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2")
+texture = ExtResource("4_vv8dq")
 expand_mode = 1
 
 [node name="Portraits" type="Control" parent="." unique_id=796335187]
@@ -44,37 +45,27 @@ mouse_filter = 2
 
 [node name="Main" type="Control" parent="Portraits" unique_id=992025174]
 layout_mode = 1
-anchor_left = 0.025
-anchor_top = 0.465
+anchor_left = 0.018000001
+anchor_top = 0.44000003
 anchor_right = 0.22
 anchor_bottom = 0.89
-offset_left = -13.217026
-offset_top = 67.77985
+offset_left = 0.22297287
+offset_top = 94.779816
 offset_right = -13.217072
 offset_bottom = 67.77985
 scale = Vector2(1.0927546, 0.837148)
 
-[node name="Frame" type="TextureRect" parent="Portraits/Main" unique_id=1111614488]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("4")
-expand_mode = 1
-
 [node name="PortraitImage" type="TextureRect" parent="Portraits/Main" unique_id=1554221389]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.08
-anchor_top = 0.025
-anchor_right = 0.92
-anchor_bottom = 0.82
-offset_left = -45.867264
-offset_top = -188.98466
-offset_right = -45.86728
-offset_bottom = -188.9847
+anchor_left = -0.043
+anchor_top = -0.38700002
+anchor_right = 1.19
+anchor_bottom = 0.95000005
+offset_left = -98.49073
+offset_top = -152.93321
+offset_right = -63.92032
+offset_bottom = -172.84177
 scale = Vector2(1.466848, 1.6808591)
 mouse_filter = 2
 texture = ExtResource("3")
@@ -124,16 +115,6 @@ offset_right = -13.217041
 offset_bottom = 67.77985
 scale = Vector2(1.0927546, 0.837148)
 
-[node name="Frame" type="TextureRect" parent="Portraits/Conversation" unique_id=2140617735]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("4")
-expand_mode = 1
-
 [node name="PortraitImage" type="TextureRect" parent="Portraits/Conversation" unique_id=1598596479]
 layout_mode = 1
 anchors_preset = -1
@@ -157,6 +138,10 @@ anchor_left = 0.12
 anchor_top = 0.25
 anchor_right = 0.88
 anchor_bottom = 0.65
+offset_left = -255.29294
+offset_top = -207.15228
+offset_right = -255.29294
+offset_bottom = -207.15228
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.82, 0.72, 0.55, 1)
@@ -192,6 +177,14 @@ offset_bottom = 116.19995
 scale = Vector2(0.880134, 0.7603452)
 mouse_filter = 2
 
+[node name="TextureRect" type="TextureRect" parent="Dialogue" unique_id=193794628]
+layout_mode = 0
+offset_left = -278.3667
+offset_top = 93.37864
+offset_right = 1421.6333
+offset_bottom = 493.37863
+texture = ExtResource("5_rxoah")
+
 [node name="Speaker" type="Label" parent="Dialogue" unique_id=1909026044]
 layout_mode = 1
 anchors_preset = -1
@@ -208,122 +201,20 @@ vertical_alignment = 1
 [node name="Text" type="Label" parent="Dialogue" unique_id=1044189701]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.06
-anchor_top = 0.2
-anchor_right = 0.94
-anchor_bottom = 0.94
-theme_override_colors/font_color = Color(0.24, 0.14, 0.08, 1)
-theme_override_font_sizes/font_size = 27
-text = "A floresta está mais silenciosa hoje. O que você gostaria de fazer?"
+anchor_left = -0.106000006
+anchor_top = 0.45900002
+anchor_right = 1.1980001
+anchor_bottom = 1.3570001
+offset_left = -0.072509766
+offset_top = -0.0993042
+offset_right = 0.047851563
+offset_bottom = -21.0513
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("6_rxoah")
+theme_override_font_sizes/font_size = 44
+text = "Hehehe! O que te traz por essas bandas, viajante? Veio tentar pegar minha carapuça ou so quer um pouco de fumaça?"
 vertical_alignment = 1
-autowrap_mode = 2
-
-[node name="Actions" type="HBoxContainer" parent="." unique_id=2099702020]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.15
-anchor_top = 0.88
-anchor_right = 0.85
-anchor_bottom = 0.99
-offset_left = 634.00006
-offset_top = 20.600037
-offset_right = 758.0
-offset_bottom = 104.80005
-scale = Vector2(0.49883437, 0.49062902)
-theme_override_constants/separation = 16
-alignment = 1
-
-[node name="Items" type="TextureButton" parent="Actions" unique_id=60316461]
-custom_minimum_size = Vector2(0, 104)
-layout_mode = 2
-size_flags_horizontal = 3
-texture_normal = ExtResource("5")
-texture_pressed = ExtResource("5")
-texture_hover = ExtResource("5")
-stretch_mode = 0
-script = ExtResource("7_fb")
-
-[node name="Label" type="Label" parent="Actions/Items" unique_id=1286813237]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.28, 0.16, 0.09, 1)
-theme_override_font_sizes/font_size = 26
-text = "ITENS"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Inventory" type="TextureButton" parent="Actions" unique_id=108574593]
-custom_minimum_size = Vector2(0, 104)
-layout_mode = 2
-size_flags_horizontal = 3
-texture_normal = ExtResource("5")
-texture_pressed = ExtResource("5")
-texture_hover = ExtResource("5")
-stretch_mode = 0
-script = ExtResource("7_fb")
-
-[node name="Label" type="Label" parent="Actions/Inventory" unique_id=1532945952]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.28, 0.16, 0.09, 1)
-theme_override_font_sizes/font_size = 26
-text = "INVENTÁRIO"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Look" type="TextureButton" parent="Actions" unique_id=2016004492]
-custom_minimum_size = Vector2(0, 104)
-layout_mode = 2
-size_flags_horizontal = 3
-texture_normal = ExtResource("5")
-texture_pressed = ExtResource("5")
-texture_hover = ExtResource("5")
-stretch_mode = 0
-script = ExtResource("7_fb")
-
-[node name="Label" type="Label" parent="Actions/Look" unique_id=1213454651]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.28, 0.16, 0.09, 1)
-theme_override_font_sizes/font_size = 26
-text = "OLHAR"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Navigate" type="TextureButton" parent="Actions" unique_id=1481752357]
-custom_minimum_size = Vector2(0, 104)
-layout_mode = 2
-size_flags_horizontal = 3
-texture_normal = ExtResource("5")
-texture_pressed = ExtResource("5")
-texture_hover = ExtResource("5")
-stretch_mode = 0
-script = ExtResource("7_fb")
-
-[node name="Label" type="Label" parent="Actions/Navigate" unique_id=1455669348]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.28, 0.16, 0.09, 1)
-theme_override_font_sizes/font_size = 26
-text = "NAVEGAR"
-horizontal_alignment = 1
-vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="MenuButton" type="TextureButton" parent="." unique_id=1672464171]
 layout_mode = 1
@@ -344,9 +235,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 focus_mode = 0
-mouse_filter = 0
-ignore_texture_size = true
 texture_normal = ExtResource("6_ym6w2")
+ignore_texture_size = true
 stretch_mode = 0
 script = ExtResource("7_fb")
 spin_on_click = true
@@ -410,9 +300,5 @@ theme_override_font_sizes/font_size = 26
 text = "VOLTAR AO MENU"
 script = ExtResource("7_fb")
 
-[connection signal="pressed" from="Actions/Items" to="." method="_on_items_pressed"]
-[connection signal="pressed" from="Actions/Inventory" to="." method="_on_inventory_pressed"]
-[connection signal="pressed" from="Actions/Look" to="." method="_on_look_pressed"]
-[connection signal="pressed" from="Actions/Navigate" to="." method="_on_navigate_pressed"]
 [connection signal="pressed" from="PauseOverlay/Card/MenuItems/Resume" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="PauseOverlay/Card/MenuItems/ReturnToTitle" to="." method="_on_return_to_title_pressed"]
