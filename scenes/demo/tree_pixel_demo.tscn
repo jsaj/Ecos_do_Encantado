@@ -1,0 +1,299 @@
+[gd_scene format=3 uid="uid://br33onae8ilgj"]
+
+[ext_resource type="Shader" uid="uid://gauxomm7q8i" path="res://shaders/vegetation/leaves_wind.gdshader" id="1_leaves"]
+[ext_resource type="Shader" uid="uid://kms5j325taay" path="res://shaders/vegetation/leaves_outline.gdshader" id="2_leaves_outline"]
+[ext_resource type="Shader" uid="uid://bhay2vgae0faj" path="res://shaders/vegetation/outline.gdshader" id="3_outline"]
+[ext_resource type="Shader" uid="uid://bafc6aqa2gcbq" path="res://shaders/vegetation/cel_two_tone.gdshader" id="4_cel"]
+[ext_resource type="Shader" uid="uid://ctdsixqdk0gok" path="res://shaders/vegetation/grass_wind.gdshader" id="5_grass"]
+[ext_resource type="Shader" uid="uid://cft45xlvcdsny" path="res://shaders/vegetation/flower.gdshader" id="6_flower"]
+[ext_resource type="Script" uid="uid://db2vdxy1ysd0d" path="res://scripts/vegetation/scatter_multimesh.gd" id="7_scatter"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(10, 10)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
+render_priority = 0
+shader = ExtResource("4_cel")
+shader_parameter/color_top = Color(0.22, 0.6, 0.22, 1)
+shader_parameter/color_bottom = Color(0.16, 0.48, 0.18, 1)
+shader_parameter/light_steps = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_rock"]
+radius = 0.35
+height = 0.6
+radial_segments = 7
+rings = 4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rock"]
+render_priority = 0
+shader = ExtResource("4_cel")
+shader_parameter/color_top = Color(0.85, 0.72, 0.8, 1)
+shader_parameter/color_bottom = Color(0.45, 0.4, 0.68, 1)
+shader_parameter/light_steps = 3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rock_outline"]
+render_priority = 0
+shader = ExtResource("3_outline")
+shader_parameter/outline_width = 0.02
+shader_parameter/outline_color = Color(0.05, 0.05, 0.08, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
+top_radius = 0.1
+bottom_radius = 0.17
+height = 1.3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_trunk"]
+render_priority = 0
+shader = ExtResource("4_cel")
+shader_parameter/color_top = Color(0.72, 0.33, 0.14, 1)
+shader_parameter/color_bottom = Color(0.35, 0.14, 0.08, 1)
+shader_parameter/light_steps = 3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_trunk_outline"]
+render_priority = 0
+shader = ExtResource("3_outline")
+shader_parameter/outline_width = 0.025
+shader_parameter/outline_color = Color(0.05, 0.03, 0.02, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaves_a"]
+radius = 0.65
+height = 1.3
+radial_segments = 8
+rings = 5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_leaves_main"]
+render_priority = 0
+shader = ExtResource("1_leaves")
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaves_b"]
+radial_segments = 8
+rings = 5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_leaves_light"]
+render_priority = 0
+shader = ExtResource("1_leaves")
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaves_c"]
+radius = 0.4
+height = 0.8
+radial_segments = 6
+rings = 4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_leaves_dark"]
+render_priority = 0
+shader = ExtResource("1_leaves")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_leaves_outline"]
+render_priority = 0
+shader = ExtResource("2_leaves_outline")
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaves_shadow"]
+radius = 0.8
+height = 1.6
+radial_segments = 8
+rings = 5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grass"]
+render_priority = 0
+shader = ExtResource("5_grass")
+
+[sub_resource type="QuadMesh" id="QuadMesh_grass"]
+size = Vector2(0.16, 0.34)
+center_offset = Vector3(0, 0.17, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flower"]
+render_priority = 0
+shader = ExtResource("6_flower")
+
+[sub_resource type="QuadMesh" id="QuadMesh_flower"]
+size = Vector2(0.14, 0.14)
+
+[node name="TreePixelDemo" type="Control" unique_id=205528314]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PixelView" type="SubViewportContainer" parent="." unique_id=639138868]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -124.0
+offset_top = 31.0
+offset_right = -124.0
+offset_bottom = 31.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+stretch_shrink = 4
+
+[node name="Viewport" type="SubViewport" parent="PixelView" unique_id=1035314648]
+handle_input_locally = false
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+
+[node name="World" type="Node3D" parent="PixelView/Viewport" unique_id=1417820150]
+
+[node name="Camera" type="Camera3D" parent="PixelView/Viewport/World" unique_id=1482477890]
+transform = Transform3D(1, 0, 0, 0, 0.9686, -0.2487, 0, 0.2487, 0.9686, 0, 2.4, 7.2)
+current = true
+
+[node name="Sun" type="DirectionalLight3D" parent="PixelView/Viewport/World" unique_id=622651225]
+transform = Transform3D(0.7071, -0.5, 0.5, 0, 0.7071, 0.7071, -0.7071, -0.5, 0.5, 0, 3, 0)
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="PixelView/Viewport/World" unique_id=68619964]
+mesh = SubResource("PlaneMesh_ground")
+surface_material_override/0 = SubResource("ShaderMaterial_ground")
+
+[node name="Rock1" type="MeshInstance3D" parent="PixelView/Viewport/World" unique_id=263786940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.2, 1)
+mesh = SubResource("SphereMesh_rock")
+surface_material_override/0 = SubResource("ShaderMaterial_rock")
+
+[node name="Rock1Outline" type="MeshInstance3D" parent="PixelView/Viewport/World" unique_id=516316400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.2, 1)
+mesh = SubResource("SphereMesh_rock")
+surface_material_override/0 = SubResource("ShaderMaterial_rock_outline")
+
+[node name="Rock2" type="MeshInstance3D" parent="PixelView/Viewport/World" unique_id=1653294553]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 1.9, 0.14, 0.6)
+mesh = SubResource("SphereMesh_rock")
+surface_material_override/0 = SubResource("ShaderMaterial_rock")
+
+[node name="Rock2Outline" type="MeshInstance3D" parent="PixelView/Viewport/World" unique_id=1491552437]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 1.9, 0.14, 0.6)
+mesh = SubResource("SphereMesh_rock")
+surface_material_override/0 = SubResource("ShaderMaterial_rock_outline")
+
+[node name="Tree" type="Node3D" parent="PixelView/Viewport/World" unique_id=1124483009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, -0.3)
+
+[node name="Trunk" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree" unique_id=1092568237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+mesh = SubResource("CylinderMesh_trunk")
+surface_material_override/0 = SubResource("ShaderMaterial_trunk")
+
+[node name="TrunkOutline" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree" unique_id=67497224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+mesh = SubResource("CylinderMesh_trunk")
+surface_material_override/0 = SubResource("ShaderMaterial_trunk_outline")
+
+[node name="LeavesA" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree" unique_id=1720855409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_a")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_main")
+
+[node name="LeavesB" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree" unique_id=23110965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.85, 0.15)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_b")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_light")
+
+[node name="LeavesC" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree" unique_id=2130836793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.95, -0.2)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_c")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_dark")
+
+[node name="LeavesOutlineA" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree" unique_id=1682335235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_a")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_outline")
+
+[node name="LeavesOutlineB" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree" unique_id=1286645793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.85, 0.15)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_b")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_outline")
+
+[node name="LeavesOutlineC" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree" unique_id=2002149303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.95, -0.2)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_c")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_outline")
+
+[node name="LeavesShadow" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree" unique_id=525209771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+cast_shadow = 3
+mesh = SubResource("SphereMesh_leaves_shadow")
+
+[node name="Tree2" type="Node3D" parent="PixelView/Viewport/World" unique_id=870368088]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 2.2, 0, -0.9)
+
+[node name="Trunk" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree2" unique_id=1668629044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+mesh = SubResource("CylinderMesh_trunk")
+surface_material_override/0 = SubResource("ShaderMaterial_trunk")
+
+[node name="TrunkOutline" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree2" unique_id=1820604182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+mesh = SubResource("CylinderMesh_trunk")
+surface_material_override/0 = SubResource("ShaderMaterial_trunk_outline")
+
+[node name="LeavesA" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree2" unique_id=526428605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_a")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_main")
+
+[node name="LeavesB" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree2" unique_id=1390137996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.9, 0.2)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_b")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_light")
+
+[node name="LeavesC" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree2" unique_id=996384134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.95, -0.15)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_c")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_dark")
+
+[node name="LeavesOutlineA" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree2" unique_id=1825736620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_a")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_outline")
+
+[node name="LeavesOutlineB" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree2" unique_id=1086585565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.9, 0.2)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_b")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_outline")
+
+[node name="LeavesOutlineC" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree2" unique_id=1005058972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.95, -0.15)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_leaves_c")
+surface_material_override/0 = SubResource("ShaderMaterial_leaves_outline")
+
+[node name="LeavesShadow" type="MeshInstance3D" parent="PixelView/Viewport/World/Tree2" unique_id=1132775317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+cast_shadow = 3
+mesh = SubResource("SphereMesh_leaves_shadow")
+
+[node name="GrassScatter" type="MultiMeshInstance3D" parent="PixelView/Viewport/World" unique_id=1493137518]
+material_override = SubResource("ShaderMaterial_grass")
+script = ExtResource("7_scatter")
+instance_mesh = SubResource("QuadMesh_grass")
+count = 50
+radius = 3.6
+avoid_center_radius = 0.4
+max_scale = 1.4
+
+[node name="FlowerScatter" type="MultiMeshInstance3D" parent="PixelView/Viewport/World" unique_id=644267129]
+material_override = SubResource("ShaderMaterial_flower")
+script = ExtResource("7_scatter")
+instance_mesh = SubResource("QuadMesh_flower")
+count = 20
+radius = 2.8
+avoid_center_radius = 0.9
+min_scale = 0.7
+max_scale = 1.2
+y_offset = 0.08

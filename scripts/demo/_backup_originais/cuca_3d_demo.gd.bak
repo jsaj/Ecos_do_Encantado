@@ -1,0 +1,237 @@
+extends Node3D
+## Cena de comparação: Cuca em 3D cartoon, com vista isométrica ortogonal.
+## WASD anda, Espaço ataca. Tudo é montado em código para que a cena seja só um nó raiz.
+
+const SHADER_PATH := "res://shaders/cuca_toon.gdshader"
+const EL := PI / 6.0          # elevação da câmera
+const YAW := PI / 4.0         # rotação isométrica
+
+const COL_BODY := Color("26222b")
+const COL_ROBE := Color("2b2534")
+const COL_BONE := Color("3a3542")
+const COL_HAIR := Color("a9b02c")
+const COL_FLOOR := Color("2a4a52")
+const COL_TREE := Color("1c2a31")
+const COL_STAFF := Color("3a2a1e")
+const EYE := Color("ff8a12")
+
+var cam: Camera3D
+var hero: Node3D
+var bob: Node3D
+var head: Node3D
+var jaw: Node3D
+var leg_l: Node3D
+var leg_r: Node3D
+var arm_l: Node3D
+var arm_r: Node3D
+
+var walk := 0.0
+var phase := 0.0
+var attack := 0.0
+var move_speed := 2.2
+
+
+func _ready() -> void:
+	_build_world()
+	_build_character()
+	_build_camera()
+
+
+func _process(delta: float) -> void:
+	var inp := Vector2(
+		float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
+		float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))
+	var moving := inp != Vector2.ZERO
+	if moving:
+		var d := Vector3(inp.x, 0.0, inp.y).normalized().rotated(Vector3.UP, YAW)
+		hero.position += d * move_speed * delta
+		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 10.0))
+
+	if Input.is_key_pressed(KEY_SPACE) and attack <= 0.0:
+		attack = 0.6
+
+	# Passada: pernas e braço oposto, com leve subida do corpo a cada passo.
+	walk = lerpf(walk, 1.0 if moving else 0.0, minf(1.0, delta * 8.0))
+	phase += delta * 7.0 * walk
+	leg_l.rotation.x = sin(phase) * 0.5 * walk
+	leg_r.rotation.x = -sin(phase) * 0.5 * walk
+	arm_l.rotation.x = -sin(phase) * 0.4 * walk
+	bob.position.y = absf(cos(phase)) * 0.04 * walk
+
+	# Ataque: o braço do cajado sobe e golpeia; a mandíbula abre no golpe.
+	if attack > 0.0:
+		attack -= delta
+		var k := clampf(1.0 - attack / 0.6, 0.0, 1.0)
+		arm_r.rotation.x = -1.5 * sin(k * PI)
+		jaw.rotation.x = 0.25 * sin(k * PI)
+	else:
+		arm_r.rotation.x = lerpf(arm_r.rotation.x, 0.0, minf(1.0, delta * 8.0))
+		jaw.rotation.x = lerpf(jaw.rotation.x, 0.0, minf(1.0, delta * 8.0))
+
+	head.rotation.y = sin(Time.get_ticks_msec() * 0.0008) * 0.05
+
+	# Câmera isométrica acompanha a personagem.
+	var target := hero.position + Vector3(0.0, 1.0, 0.0)
+	cam.position = target + Vector3(sin(YAW) * cos(EL), sin(EL), cos(YAW) * cos(EL)) * 20.0
+	cam.look_at(target, Vector3.UP)
+
+
+# ---------- montagem ----------
+
+func _build_world() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("071014")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("3a5a62")
+	env.ambient_light_energy = 0.6
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+
+	var sun := DirectionalLight3D.new()
+	sun.light_color = Color("9fd8e0")
+	sun.shadow_enabled = true
+	add_child(sun)
+	sun.position = Vector3(-0.75, 0.8, 0.25).normalized() * 14.0
+	sun.look_at(Vector3.ZERO, Vector3.UP)
+
+	var fire := OmniLight3D.new()
+	fire.light_color = Color("ff8a12")
+	fire.light_energy = 1.5
+	fire.omni_range = 4.0
+	fire.position = Vector3(1.5, 1.4, -1.2)
+	add_child(fire)
+
+	var floor_mi := _part(self, _plane(20.0), _mat(COL_FLOOR))
+	floor_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	for p in [Vector3(-4, 0, -3), Vector3(3, 0, -4), Vector3(-5, 0, 2), Vector3(5, 0, 3), Vector3(0, 0, -6)]:
+		_part(self, _cyl(0.0, 1.2, 4.0), _mat(COL_TREE), p + Vector3(0, 2.0, 0))
+
+	# Caldeirão com brilho, para a luz de fogo ter de onde vir.
+	_part(self, _cyl(0.5, 0.5, 0.6), _mat(COL_FLOOR), Vector3(1.5, 0.3, -1.2))
+
+
+func _build_character() -> void:
+	hero = Node3D.new()
+	add_child(hero)
+	bob = _node(hero)
+
+	# Túnica
+	_part(bob, _cyl(0.22, 0.42, 1.2), _mat(COL_ROBE, 0.6), Vector3(0, 0.95, 0))
+	_part(bob, _cyl(0.07, 0.07, 0.3), _mat(COL_BODY, 0.6), Vector3(0, 1.7, 0))
+
+	# Pernas: pivôs no quadril, para balançar na passada.
+	leg_l = _node(bob, Vector3(-0.12, 0.7, 0))
+	leg_r = _node(bob, Vector3(0.12, 0.7, 0))
+	for leg in [leg_l, leg_r]:
+		_part(leg, _cyl(0.07, 0.05, 0.7), _mat(COL_BODY, 0.6), Vector3(0, -0.35, 0))
+		_part(leg, _sphere(0.1), _mat(COL_BONE), Vector3(0, -0.72, -0.05), Vector3.ZERO, Vector3(1, 0.5, 1.6))
+
+	# Cabeça: crânio, focinho de gavial, mandíbula articulada e juba.
+	head = _node(bob, Vector3(0, 1.95, 0))
+	_part(head, _sphere(0.2), _mat(COL_BODY, 0.6), Vector3.ZERO, Vector3.ZERO, Vector3(0.8, 0.9, 1.1))
+	_part(head, _box(Vector3(0.12, 0.1, 0.55)), _mat(COL_BODY, 0.6), Vector3(0, -0.02, -0.42))
+	jaw = _node(head, Vector3(0, -0.1, -0.2))
+	_part(jaw, _box(Vector3(0.1, 0.05, 0.45)), _mat(COL_BONE), Vector3(0, 0, -0.2))
+	var eye_mat := StandardMaterial3D.new()
+	eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	eye_mat.albedo_color = EYE
+	for s in [-1.0, 1.0]:
+		_part(head, _sphere(0.045), eye_mat, Vector3(s * 0.1, 0.05, -0.2))
+	for i in 7:
+		var a := lerpf(-PI * 0.7, PI * 0.7, i / 6.0)
+		var strand := _node(head, Vector3(0, 0.12, 0))
+		strand.rotation.y = a
+		_part(strand, _cyl(0.01, 0.035, 0.5), _mat(COL_HAIR, 0.0), Vector3(0, -0.05, 0.19), Vector3(-0.6, 0, 0))
+
+	# Braço esquerdo, com manga.
+	arm_l = _node(bob, Vector3(-0.27, 1.45, 0))
+	_part(arm_l, _cyl(0.05, 0.05, 0.5), _mat(COL_ROBE, 0.6), Vector3(0, -0.25, 0))
+	_part(arm_l, _sphere(0.07), _mat(COL_BODY), Vector3(0, -0.52, 0))
+
+	# Braço direito com o cajado-garra.
+	arm_r = _node(bob, Vector3(0.27, 1.45, 0))
+	_part(arm_r, _cyl(0.05, 0.05, 0.5), _mat(COL_ROBE, 0.6), Vector3(0, -0.25, 0))
+	var hand := _node(arm_r, Vector3(0, -0.52, 0))
+	_part(hand, _sphere(0.07), _mat(COL_BODY))
+	_part(hand, _cyl(0.025, 0.025, 2.2), _mat(COL_STAFF), Vector3(0, 0.95, 0))
+	for i in 3:
+		var a := -0.4 + i * 0.4
+		_part(hand, _cyl(0.0, 0.05, 0.3), _mat(COL_BONE),
+			Vector3(sin(a) * 0.06, 2.1, cos(a) * 0.06), Vector3(0, 0, -a * 0.5))
+
+
+func _build_camera() -> void:
+	cam = Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = 5.0
+	add_child(cam)
+	cam.current = true
+
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var label := Label.new()
+	label.text = "3D cartoon · WASD anda · Espaço ataca"
+	label.position = Vector2(20, 16)
+	layer.add_child(label)
+
+
+# ---------- helpers ----------
+
+func _mat(c: Color, rim := 0.0) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load(SHADER_PATH)
+	m.set_shader_parameter("base_color", c)
+	m.set_shader_parameter("rim_strength", rim)
+	return m
+
+
+func _part(parent: Node3D, mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, scl := Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	mi.scale = scl
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	parent.add_child(mi)
+	return mi
+
+
+func _node(parent: Node3D, pos := Vector3.ZERO) -> Node3D:
+	var n := Node3D.new()
+	n.position = pos
+	parent.add_child(n)
+	return n
+
+
+func _cyl(top: float, bottom: float, h: float) -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.top_radius = top
+	m.bottom_radius = bottom
+	m.height = h
+	m.radial_segments = 8
+	return m
+
+
+func _sphere(r: float) -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = r
+	m.height = r * 2.0
+	m.radial_segments = 12
+	m.rings = 6
+	return m
+
+
+func _box(size: Vector3) -> BoxMesh:
+	var m := BoxMesh.new()
+	m.size = size
+	return m
+
+
+func _plane(size: float) -> PlaneMesh:
+	var m := PlaneMesh.new()
+	m.size = Vector2(size, size)
+	return m

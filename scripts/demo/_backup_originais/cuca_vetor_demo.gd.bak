@@ -1,0 +1,173 @@
+extends Node2D
+## Cena de comparação: Cuca em vetor procedural, com traço de xilogravura.
+## Desenhada a cada quadro com draw_*; a pose usa as mesmas fases de passada e ataque da versão 3D.
+## WASD anda (em diagonal, na vista isométrica), Espaço ataca.
+
+const S := 70.0                    # pixels por unidade da figura
+const ISO_X := 0.7 * S             # escala do eixo isométrico horizontal
+const ISO_Y := 0.35 * S            # escala do eixo isométrico vertical
+
+const INK := Color("0b0709")
+const CUT := Color("7fa6ad")
+const VIO := Color("9a80cc")
+const BODY := Color("26222b")
+const BONE := Color("3a3542")
+const ROBE := Color("2b2534")
+const LIME := [Color("8b9126"), Color("a9b02c"), Color("c6cc40")]
+const EYE := Color("ff8a12")
+const TOOTH := Color("f1e6cf")
+const PALE := Color("f7cfdb")
+const BG := Color("071014")
+
+var world := Vector2.ZERO          # posição no chão, em unidades
+var facing := 1.0
+var walk := 0.0
+var phase := 0.0
+var attack := 0.0
+var t := 0.0
+var speed := 2.2
+
+
+func _process(delta: float) -> void:
+	t += delta
+	var inp := Vector2(
+		float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
+		float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))
+	var moving := inp != Vector2.ZERO
+	if moving:
+		# Converte a direção da tela para o chão isométrico (inverso de _iso).
+		var wd := Vector2((inp.x / ISO_X + inp.y / ISO_Y) * 0.5, (inp.y / ISO_Y - inp.x / ISO_X) * 0.5)
+		world += wd.normalized() * speed * delta
+		if absf(inp.x) > 0.1:
+			facing = signf(inp.x)
+
+	walk = lerpf(walk, 1.0 if moving else 0.0, minf(1.0, delta * 8.0))
+	phase += delta * 7.0 * walk
+
+	if Input.is_key_pressed(KEY_SPACE) and attack <= 0.0:
+		attack = 0.6
+	if attack > 0.0:
+		attack -= delta
+	queue_redraw()
+
+
+func _iso(w: Vector2) -> Vector2:
+	return Vector2((w.x - w.y) * ISO_X, (w.x + w.y) * ISO_Y)
+
+
+func _pt(o: Vector2, v: Vector2) -> Vector2:
+	return o + Vector2(v.x * facing, v.y) * S
+
+
+func _seg(a: Vector2, b: Vector2, w: float, col: Color) -> void:
+	# Contorno de tinta por baixo, cor por cima: a linha de xilogravura.
+	draw_line(a, b, INK, w + 4.0, true)
+	draw_line(a, b, col, w, true)
+
+
+func _draw() -> void:
+	var vp := get_viewport_rect().size
+	draw_rect(Rect2(Vector2.ZERO, vp), BG)
+	var o := vp * 0.5 + Vector2(0, vp.y * 0.1) + _iso(world)
+
+	# Sombra no chão
+	draw_set_transform(o + Vector2(0, 0.05 * S), 0.0, Vector2(1.0, 0.35))
+	draw_circle(Vector2.ZERO, 0.6 * S, Color(0, 0, 0, 0.6))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	var swing := sin(phase) * 0.35 * walk
+	var attack_a := 0.0
+	if attack > 0.0:
+		attack_a = -1.5 * sin(clampf(1.0 - attack / 0.6, 0.0, 1.0) * PI)
+	var jaw_open := 0.25 * sin(clampf(1.0 - attack / 0.6, 0.0, 1.0) * PI) if attack > 0.0 else 0.0
+
+	# Pernas
+	for side in [-1.0, 1.0]:
+		var hip := Vector2(0.12 * side, 0.35)
+		var foot := Vector2(0.12 * side - swing * side, 1.25)
+		var knee := (hip + foot) * 0.5 + Vector2(0.04 * facing, 0)
+		_seg(_pt(o, hip), _pt(o, knee), 0.2 * S, BODY)
+		_seg(_pt(o, knee), _pt(o, foot), 0.16 * S, BODY)
+		draw_circle(_pt(o, foot), 0.12 * S, INK)
+		draw_circle(_pt(o, foot), 0.1 * S, BODY)
+
+	# Braço das costas (esquerdo), com manga
+	var sl := Vector2(-0.27, -1.25)
+	var hl := sl + Vector2(-swing * 0.5, 0.8)
+	_seg(_pt(o, sl), _pt(o, (sl + hl) * 0.5), 0.22 * S, ROBE)
+	_seg(_pt(o, (sl + hl) * 0.5), _pt(o, hl), 0.18 * S, ROBE)
+	draw_circle(_pt(o, hl), 0.09 * S, INK)
+
+	# Túnica: silhueta rasgada na barra, com fita de luz e frestas violeta
+	var pts := PackedVector2Array()
+	for i in 11:
+		var k := i / 10.0
+		pts.append(_pt(o, Vector2(-lerpf(0.2, 0.5, k), lerpf(-1.6, 0.6, k))))
+	for i in range(1, 6):
+		var x := lerpf(-0.5, 0.5, i / 6.0)
+		var y := 0.6 + (0.14 if i % 2 == 1 else 0.0) + sin(phase * 0.5 + i) * 0.02 * walk
+		pts.append(_pt(o, Vector2(x, y)))
+	for i in range(10, -1, -1):
+		var k := i / 10.0
+		pts.append(_pt(o, Vector2(lerpf(0.2, 0.5, k), lerpf(-1.6, 0.6, k))))
+	draw_colored_polygon(pts, ROBE)
+	var outline := pts.duplicate()
+	outline.append(pts[0])
+	draw_polyline(outline, INK, 3.0, true)
+	draw_line(_pt(o, Vector2(-0.3, -1.2)), _pt(o, Vector2(-0.36, 0.3)), CUT, 1.5, true)
+	draw_line(_pt(o, Vector2(0.2, -1.0)), _pt(o, Vector2(0.3, 0.4)), VIO, 2.0, true)
+
+	# Pescoço
+	var head_c := Vector2(0, -2.0)
+	_seg(_pt(o, Vector2(0, -1.6)), _pt(o, head_c), 0.14 * S, BODY)
+
+	# Juba: mechas que afinam até a ponta e caem para trás
+	for i in 9:
+		var u := i / 8.0
+		var start := head_c + Vector2(lerpf(-0.25, 0.2, u), -0.22)
+		var tip := start + Vector2(-0.35 * facing + sin(t * 2.0 + i) * 0.06, 0.5 + 0.25 * (1.0 - u) + 0.15 * sin(i * 1.7))
+		var mid := start.lerp(tip, 0.5) + Vector2(0, -0.1)
+		var strand := PackedVector2Array([_pt(o, start), _pt(o, mid), _pt(o, tip)])
+		draw_polyline(strand, INK, 0.1 * S + 4.0, true)
+		draw_polyline(strand, LIME[i % 3], 0.1 * S, true)
+
+	# Cabeça, focinho de gavial, mandíbula e dentes
+	draw_circle(_pt(o, head_c), 0.3 * S + 2.0, INK)
+	draw_circle(_pt(o, head_c), 0.26 * S, BODY)
+	_seg(_pt(o, head_c + Vector2(0.15, 0.02)), _pt(o, head_c + Vector2(0.62, 0.08)), 0.2 * S, BODY)
+	var jaw_a := head_c + Vector2(0.1, 0.18)
+	var jaw_b := head_c + Vector2(0.55, 0.2 + jaw_open * 0.6)
+	_seg(_pt(o, jaw_a), _pt(o, jaw_b), 0.13 * S, BONE)
+	for i in 3:
+		var x := lerpf(0.2, 0.5, i / 2.0)
+		var y := head_c.y + 0.12
+		draw_colored_polygon(PackedVector2Array([
+			_pt(o, Vector2(x, y)), _pt(o, Vector2(x + 0.05, y)), _pt(o, Vector2(x + 0.025, y + 0.1))]), TOOTH)
+
+	# Olhos laranja com pupila
+	for off in [Vector2(0.1, -0.06), Vector2(-0.02, -0.1)]:
+		var e := _pt(o, head_c + off)
+		draw_circle(e, 0.07 * S, EYE)
+		draw_circle(e, 0.03 * S, INK)
+
+	# Braço da frente, com o cajado-garra
+	var sr := Vector2(0.27, -1.25)
+	var dir := Vector2(-sin(attack_a) * facing, cos(attack_a))
+	var hr := sr + dir * 0.9
+	var elbow := (sr + hr) * 0.5 + Vector2(0.1 * facing, 0)
+	_seg(_pt(o, sr), _pt(o, elbow), 0.22 * S, ROBE)
+	_seg(_pt(o, elbow), _pt(o, hr), 0.18 * S, ROBE)
+	draw_circle(_pt(o, hr), 0.1 * S, INK)
+	draw_circle(_pt(o, hr), 0.08 * S, BODY)
+
+	var top := _pt(o, hr - dir * 1.6)
+	var base := _pt(o, hr + dir * 0.3)
+	_seg(base, top, 0.08 * S, Color("3a2a1e"))
+	# garra no topo, orientada pelo braço
+	draw_set_transform(top, atan2(-dir.x, dir.y), Vector2.ONE)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-0.14 * S, 0), Vector2(0.14 * S, 0), Vector2(0, -0.4 * S)]), BONE)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	var vp_text := "Vetor procedural · WASD anda · Espaço ataca"
+	draw_string(ThemeDB.fallback_font, Vector2(20, 32), vp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, PALE)

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://0h3y7ofg7wev"]
+
+[ext_resource type="Script" uid="uid://dfm4d1hyxyvwu" path="res://scripts/demo/cuca_3d_demo.gd" id="1_cuca3d"]
+
+[node name="Cuca3D" type="Node3D" unique_id=641364359]
+script = ExtResource("1_cuca3d")

@@ -1,12 +1,54 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dqide65j2bg1d"]
 
-[ext_resource type="Script" path="res://scripts/boot/boot.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bxtrkodrhw73s" path="res://assets/art/characters/Persons/walk-down/frame-1.png" id="1_d4sw0"]
+[ext_resource type="Texture2D" uid="uid://d4jxhou0d4qh3" path="res://assets/art/characters/Persons/walk-down/frame-2.png" id="2_wbfe3"]
+[ext_resource type="Texture2D" uid="uid://bbejp5gl1d3kd" path="res://assets/art/characters/Persons/walk-down/frame-3.png" id="3_itlue"]
+[ext_resource type="Texture2D" uid="uid://cmxk5mhu0malb" path="res://assets/art/characters/Persons/walk-down/frame-4.png" id="4_3837e"]
+[ext_resource type="Texture2D" uid="uid://bp0mpjk33xg3u" path="res://assets/art/characters/Persons/walk-down/frame-5.png" id="5_5koih"]
+[ext_resource type="Texture2D" uid="uid://cfhna5gdkx0ow" path="res://assets/art/characters/Persons/walk-down/frame-6.png" id="6_elkq3"]
+[ext_resource type="Texture2D" uid="uid://dy1uvqik0axjh" path="res://assets/art/characters/Persons/walk-down/frame-7.png" id="7_y1328"]
+[ext_resource type="Texture2D" uid="uid://bdpdeemlnjmtv" path="res://assets/art/characters/Persons/walk-down/frame-8.png" id="8_mi1xa"]
+[ext_resource type="Texture2D" uid="uid://b5htjrvjg0h2t" path="res://assets/art/characters/Persons/walk-down/frame-9.png" id="9_1fqw2"]
 
-[node name="Boot" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1")
+[sub_resource type="SpriteFrames" id="SpriteFrames_yo7vy"]
+animations = [{
+"frames": [{
+"duration": 0.7,
+"texture": ExtResource("1_d4sw0")
+}, {
+"duration": 0.7,
+"texture": ExtResource("2_wbfe3")
+}, {
+"duration": 0.7,
+"texture": ExtResource("3_itlue")
+}, {
+"duration": 0.7,
+"texture": ExtResource("4_3837e")
+}, {
+"duration": 0.7,
+"texture": ExtResource("5_5koih")
+}, {
+"duration": 0.7,
+"texture": ExtResource("6_elkq3")
+}, {
+"duration": 0.7,
+"texture": ExtResource("7_y1328")
+}, {
+"duration": 0.7,
+"texture": ExtResource("8_mi1xa")
+}, {
+"duration": 0.7,
+"texture": ExtResource("9_1fqw2")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Player" type="CharacterBody2D" unique_id=78382814]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1671709290]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1270349109]
+sprite_frames = SubResource("SpriteFrames_yo7vy")
+frame_progress = 0.9106711
